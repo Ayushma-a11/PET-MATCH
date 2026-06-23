@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pet Profile – PetMatch</title>
+  <link rel="stylesheet" href="main.css"/>
+  <style>
+    .profile-layout { display: grid; grid-template-columns: 1fr 1.6fr; gap: 2rem; align-items: start; }
+    .pet-card-big { background: #FFFDFC; border-radius: 20px; box-shadow: 0 6px 28px rgba(0,0,0,0.09); overflow: hidden; }
+    .pet-photo-area {
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin: 20px auto;
+}
+
+.pet-photo-area img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+    .photo-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.45); color: white; text-align: center; padding: 0.6rem; font-size: 0.85rem; font-weight: 700; opacity: 0; transition: opacity 0.2s; }
+    .pet-photo-area:hover .photo-overlay { opacity: 1; }
+    .pet-details-side { padding: 1.4rem; }
+    .pet-detail-name { font-family: 'Playfair Display',serif; font-size: 1.6rem; color: #1A1A2E; margin-bottom: 0.4rem; }
+    .detail-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .detail-section { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid #F3F4F6; }
+    .detail-section h4 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.8px; color: #9CA3AF; margin-bottom: 0.5rem; }
+    .detail-item { font-size: 0.85rem; color: #374151; margin-bottom: 0.25rem; display: flex; gap: 0.4rem; }
+    .action-row { display: flex; gap: 0.7rem; margin-top: 1.2rem; padding: 1.2rem; border-top: 1px solid #F3F4F6; }
+    .form-box { background: white; border-radius: 20px; box-shadow: 0 6px 28px rgba(0,0,0,0.09); padding: 1.8rem; }
+    .form-box-title { font-family: 'Playfair Display',serif; font-size: 1.3rem; color: #1A1A2E; margin-bottom: 1.2rem; }
+    .checkbox-row { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+    .check-label { display: flex; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    .check-label input[type=checkbox] { width: 16px; height: 16px; accent-color: #FF6B6B; }
+    .tab-btns { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .tab-btn { padding: 0.5rem 1.2rem; border-radius: 10px; border: 2px solid #E5E7EB; background: white; font-weight: 700; font-size: 0.88rem; cursor: pointer; color: #6B7280; transition: all 0.2s; }
+    .tab-btn.active { border-color: #FF6B6B; color: #FF6B6B; background: #FFF0EE; }
+    @media (max-width: 900px) { .profile-layout { grid-template-columns: 1fr; } }
+    .pet-photo-wrapper{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.change-photo-btn{
+  margin-top:12px;
+  padding:10px 20px;
+  border:none;
+  border-radius:25px;
+  background:rgb(255, 237, 234);
+  color:rgb(225, 60, 31);
+  font-weight:700;
+  cursor:pointer;
+}
+.pet-photo-area {
+  width: min(380px, 90vw);
+  height: min(380px, 90vw);
+  border-radius: 50%;
+  overflow: hidden;
+  margin: 20px auto;
+}
+.image-modal{
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.9);
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+}
+
+.image-modal img{
+  max-width:90%;
+  max-height:90%;
+  border-radius:12px;
+  object-fit:contain;
+}
+
+.pet-photo-area img{
+  cursor:pointer;
+}
+  </style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<main class="page-main">
+  <div class="section-title">Pet Profile 🐾</div>
+  <div class="section-sub">Manage your pet's listing</div>
+  <div id="alert" style="margin-bottom:1rem"></div>
+  <div class="tab-btns">
+    <button class="tab-btn active" id="tabView" onclick="showTab('view')">My Pet</button>
+    <button class="tab-btn" id="tabCreate" onclick="showTab('create')">+ Add / Edit Pet</button>
+  </div>
+  <div id="tabViewContent">
+    <div id="petView"><div class="loading"><div class="spinner"></div> Loading…</div></div>
+  </div>
+  <div id="tabCreateContent" style="display:none">
+    <div class="form-box">
+      <div class="form-box-title" id="formTitle">Add Your Pet</div>
+      <input type="hidden" id="petId"/>
+      <div class="form-row">
+        <div class="form-group"><label>Pet Name *</label><input type="text" id="petName" placeholder="e.g. Buddy"/></div>
+        <div class="form-group"><label>Category *</label><select id="petCategory"><option value="">Select</option><option value="Dog">Dog 🐶</option><option value="Cat">Cat 😺</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Gender *</label><select id="petGender"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option></select></div>
+        <div class="form-group"><label>Breed</label><input type="text" id="petBreed" placeholder="e.g. Golden Retriever"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Age (years)</label><input type="number" id="petAge" min="0" max="30" placeholder="e.g. 3"/></div>
+        <div class="form-group"><label>Activity Level</label><select id="petActivity"><option value="">Select</option><option value="Indoor">Indoor</option><option value="Outdoor">Outdoor</option><option value="Both">Both</option></select></div>
+      </div>
+      <div style="margin:1rem 0;font-weight:800;color:#1A1A2E;font-size:0.92rem">🎭 Behavior</div>
+      <div class="form-row">
+        <div class="form-group"><label>Temperament</label><select id="petTemp"><option value="">Select</option><option>Friendly</option><option>Aggressive</option><option>Calm</option><option>Playful</option><option>Shy</option></select></div>
+        <div class="form-group"><label>Energy Level</label><select id="petEnergy"><option value="">Select</option><option>Low</option><option>Medium</option><option>High</option></select></div>
+      </div>
+      <div class="form-group"><label>Traits</label>
+        <div class="checkbox-row">
+          <label class="check-label"><input type="checkbox" id="petTrained"/> Trained</label>
+          <label class="check-label"><input type="checkbox" id="petKids"/> Good with Kids</label>
+          <label class="check-label"><input type="checkbox" id="petOtherPets"/> Good with Other Pets</label>
+        </div>
+      </div>
+      <div style="margin:1rem 0;font-weight:800;color:#1A1A2E;font-size:0.92rem">💊 Medical</div>
+      <div class="form-group"><div class="checkbox-row"><label class="check-label"><input type="checkbox" id="petVaccinated"/> Vaccinated</label></div></div>
+      <div class="form-row">
+        <div class="form-group"><label>Medical Issues</label><input type="text" id="petMedIssues" placeholder="e.g. None"/></div>
+        <div class="form-group"><label>Allergies</label><input type="text" id="petAllergies" placeholder="e.g. None"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Vaccination Details</label><input type="text" id="petVacDetails" placeholder="e.g. Rabies, Distemper"/></div>
+        <div class="form-group"><label>Last Checkup</label><input type="date" id="petCheckup"/></div>
+      </div>
+      <div style="margin:1rem 0;font-weight:800;color:#1A1A2E;font-size:0.92rem">🏠 Lifestyle</div>
+      <div class="form-row">
+        <div class="form-group"><label>Diet</label><input type="text" id="petDiet" placeholder="e.g. Dry food, twice daily"/></div>
+        <div class="form-group"><label>Looking For</label><input type="text" id="petAdoption" placeholder="e.g. Looking for a playmate"/></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-top:0.5rem" id="savePetBtn">Save Pet</button>
+    </div>
+  </div>
+</main>
+<div id="footer-placeholder"></div>
+<input type="file" id="imgInput" accept="image/*" style="display:none"/>
+<script src="auth.js"></script>
+<script>
+  if (!requireAuth()) {}
+  document.getElementById('nav-placeholder').innerHTML = renderNav('profile');
+  setTimeout(() => {
+  const menuBtn = document.getElementById("menuToggle");
+  const navLinks = document.getElementById("navLinks");
+
+  if(menuBtn){
+    menuBtn.addEventListener("click", () => {
+      navLinks.classList.toggle("show");
+    });
+  }
+}, 100);
+  loadNavbarPetAvatar();
+  loadNavbarPetAvatar();
+  document.getElementById('footer-placeholder').innerHTML = renderFooter();
+  attachLogout();
+  let currentPetId = null;
+  function showTab(tab) {
+    document.getElementById('tabViewContent').style.display = tab==='view'?'block':'none';
+    document.getElementById('tabCreateContent').style.display = tab==='create'?'block':'none';
+    document.getElementById('tabView').classList.toggle('active', tab==='view');
+    document.getElementById('tabCreate').classList.toggle('active', tab==='create');
+  }
+  function showAlert(msg, type) {
+    document.getElementById('alert').innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+    setTimeout(() => { document.getElementById('alert').innerHTML=''; }, 4000);
+  }
+  function renderPetCard(pet) {
+    currentPetId = pet._id;
+    document.getElementById('petView').innerHTML = `
+      <div class="profile-layout">
+        <div class="pet-card-big">
+          <div class="pet-photo-wrapper">
+
+  <div class="pet-photo-area">
+    ${pet.image?`
+<img src="${pet.image}"
+     alt="${pet.name}"
+     onclick="openImage('${pet.image}')"
+     onerror="this.parentElement.innerHTML='${pet.category==='Cat'?'😺':'🐶'}'"/>
+`
+:`<span>${pet.category==='Cat'?'😺':'🐶'}</span>`}
+  </div>
+
+  <button class="change-photo-btn"
+          onclick="triggerImageUpload('${pet._id}')">
+    📷 Change Photo
+  </button>
+
+</div>
+          <div class="pet-details-side">
+            <div class="pet-detail-name">${pet.name}</div>
+            <div class="detail-row">
+              <span class="badge ${pet.category==='Cat'?'badge-cat':'badge-dog'}">${pet.category||'Pet'}</span>
+              <span class="badge ${pet.gender==='Female'?'badge-female':'badge-male'}">${pet.gender||''}</span>
+              ${pet.age?`<span class="badge" style="background:#F3F4F6;color:#374151">${pet.age} years old</span>`:''}
+              ${pet.breed?`<span class="badge" style="background:#EEF2FF;color:#4338CA">${pet.breed}</span>`:''}
+            </div>
+            ${pet.behavior?`<div class="detail-section"><h4>Behavior</h4>
+              ${pet.behavior.temperament?`<div class="detail-item">🎭 <span>${pet.behavior.temperament}</span></div>`:''}
+              ${pet.behavior.energyLevel?`<div class="detail-item">⚡ <span>${pet.behavior.energyLevel} energy</span></div>`:''}
+              ${pet.behavior.trained?`<div class="detail-item">✅ <span>Trained</span></div>`:''}
+              ${pet.behavior.goodWithKids?`<div class="detail-item">👶 <span>Good with kids</span></div>`:''}
+              ${pet.behavior.goodWithOtherPets?`<div class="detail-item">🐾 <span>Good with other pets</span></div>`:''}
+            </div>`:''}
+            ${pet.medical?`<div class="detail-section"><h4>Medical</h4>
+              ${pet.medical.vaccinated?`<div class="detail-item">💉 <span>Vaccinated</span></div>`:''}
+              ${pet.medical.medicalIssues?`<div class="detail-item">🏥 <span>${pet.medical.medicalIssues}</span></div>`:''}
+            </div>`:''}
+            ${pet.lifestyle?.activityLevel?`<div class="detail-section"><h4>Lifestyle</h4>
+              <div class="detail-item">🏠 <span>${pet.lifestyle.activityLevel}</span></div>
+              ${pet.lifestyle.diet?`<div class="detail-item">🍖 <span>${pet.lifestyle.diet}</span></div>`:''}
+            </div>`:''}
+          </div>
+          <div class="action-row">
+            <button class="btn btn-primary" style="flex:1" onclick="editPet()">✏️ Edit</button>
+            <button class="btn btn-outline" style="flex:1" onclick="deletePet('${pet._id}')">🗑️ Delete</button>
+          </div>
+        </div>
+        <div style="color:#6B7280;font-size:0.88rem;line-height:1.7;background:#FAEEDC;border-radius:20px;padding:1.5rem;box-shadow:0 4px 18px rgba(0,0,0,0.07)">
+          <div style="font-family:'Playfair Display',serif;font-size:1.2rem;color:#1A1A2E;margin-bottom:0.8rem">Your Pet's Story</div>
+          <p>Your pet is listed on PetMatch. Click <strong>Edit</strong> to update details or tap the photo to change it.</p>
+          <p style="margin-top:0.8rem">📊 <strong>${(pet.likes||[]).length}</strong> likes so far!</p>
+          ${pet.lifestyle?.adoptionReason?`<p style="margin-top:0.8rem">💬 <em>"${pet.lifestyle.adoptionReason}"</em></p>`:''}
+        </div>
+      </div>`;
+  }
+  function editPet() {
+    apiGet('/pet/' + currentPetId).then(data => {
+      const pet = data.data || data.pet || data;
+      document.getElementById('petId').value = pet._id||'';
+      document.getElementById('petName').value = pet.name||'';
+      document.getElementById('petCategory').value = pet.category||'';
+      document.getElementById('petGender').value = pet.gender||'';
+      document.getElementById('petBreed').value = pet.breed||'';
+      document.getElementById('petAge').value = pet.age||'';
+      document.getElementById('petActivity').value = pet.lifestyle?.activityLevel||'';
+      document.getElementById('petTemp').value = pet.behavior?.temperament||'';
+      document.getElementById('petEnergy').value = pet.behavior?.energyLevel||'';
+      document.getElementById('petTrained').checked = !!pet.behavior?.trained;
+      document.getElementById('petKids').checked = !!pet.behavior?.goodWithKids;
+      document.getElementById('petOtherPets').checked = !!pet.behavior?.goodWithOtherPets;
+      document.getElementById('petVaccinated').checked = !!pet.medical?.vaccinated;
+      document.getElementById('petMedIssues').value = pet.medical?.medicalIssues||'';
+      document.getElementById('petAllergies').value = pet.medical?.allergies||'';
+      document.getElementById('petVacDetails').value = pet.medical?.vaccinationDetails||'';
+      document.getElementById('petCheckup').value = pet.medical?.lastCheckup?pet.medical.lastCheckup.split('T')[0]:'';
+      document.getElementById('petDiet').value = pet.lifestyle?.diet||'';
+      document.getElementById('petAdoption').value = pet.lifestyle?.adoptionReason||'';
+      document.getElementById('formTitle').textContent = 'Edit Pet';
+      document.getElementById('savePetBtn').textContent = 'Update Pet';
+      showTab('create');
+    });
+  }
+  async function deletePet(id) {
+    if (!confirm('Delete this pet?')) return;
+    const data = await apiDelete('/pet/' + id);
+    if (data.success || data.message) {
+      showAlert('Pet deleted.', 'success');
+      document.getElementById('petView').innerHTML = `<div style="text-align:center;padding:3rem;color:#6B7280"><p style="font-size:3rem">🐾</p><p>No pet listed yet.</p><button class="btn btn-primary" onclick="showTab('create')" style="margin-top:1rem">+ Add Your Pet</button></div>`;
+      currentPetId = null;
+    } else { showAlert(data.message||'Could not delete.', 'error'); }
+  }
+  async function loadMyPet() {
+  try {
+    const data = await apiGet('/pet');
+
+    const pets = data.data || data.pets || [];
+
+    const user = getUser();
+
+    const myPets = pets.filter(
+      p => p.ownerId?.email === user?.email
+    );
+
+    if (myPets.length > 0) {
+
+      const petWithImage =
+        myPets.find(p => p.image && p.image.trim() !== '');
+
+      renderPetCard(petWithImage || myPets[0]);
+
+    } else {
+
+      document.getElementById('petView').innerHTML = `
+        <div style="text-align:center;padding:3rem;color:#6B7280">
+          <p style="font-size:3rem">🐾</p>
+          <p>You haven't listed a pet yet!</p>
+        </div>
+      `;
+    }
+
+  } catch (err) {
+    console.error(err);
+  }
+}
+  document.getElementById('savePetBtn').addEventListener('click', async () => {
+    const id = document.getElementById('petId').value;
+    const name = document.getElementById('petName').value.trim();
+    const category = document.getElementById('petCategory').value;
+    const gender = document.getElementById('petGender').value;
+    if (!name||!category||!gender) { showAlert('Name, category, and gender are required.','error'); return; }
+    const body = {
+      name, category, gender,
+      breed: document.getElementById('petBreed').value,
+      age: document.getElementById('petAge').value ? Number(document.getElementById('petAge').value) : undefined,
+      behavior: { temperament: document.getElementById('petTemp').value, energyLevel: document.getElementById('petEnergy').value, trained: document.getElementById('petTrained').checked, goodWithKids: document.getElementById('petKids').checked, goodWithOtherPets: document.getElementById('petOtherPets').checked },
+      medical: { vaccinated: document.getElementById('petVaccinated').checked, vaccinationDetails: document.getElementById('petVacDetails').value, medicalIssues: document.getElementById('petMedIssues').value, allergies: document.getElementById('petAllergies').value, lastCheckup: document.getElementById('petCheckup').value||undefined },
+      lifestyle: { diet: document.getElementById('petDiet').value, activityLevel: document.getElementById('petActivity').value, adoptionReason: document.getElementById('petAdoption').value }
+    };
+    document.getElementById('savePetBtn').disabled = true;
+    document.getElementById('savePetBtn').textContent = 'Saving…';
+    const data = id ? await apiPut('/pet/'+id, body) : await apiPost('/pet', body);
+    document.getElementById('savePetBtn').disabled = false;
+    document.getElementById('savePetBtn').textContent = id ? 'Update Pet' : 'Save Pet';
+    const pet = data.data || data.pet || data;
+    if (pet && pet._id) { showAlert('Pet saved! 🎉','success'); renderPetCard(pet); showTab('view'); }
+    else { showAlert(data.message||'Could not save pet.','error'); }
+  });
+  function triggerImageUpload(petId) {
+    document.getElementById('imgInput').click();
+    document.getElementById('imgInput').onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const formData = new FormData();
+      formData.append('image', file);
+      showAlert('Uploading…','success');
+      try {
+        const res = await fetch(`https://petmatch-mu.vercel.app/api/pet/upload-image/${petId}`, {
+          method: 'POST', headers: { 'Authorization': `Bearer ${getToken()}` }, body: formData
+        });
+        const data = await res.json();
+        if (res.ok || data.success || data.data) {
+  showAlert('Photo updated! 📸','success');
+
+  loadMyPet();
+  loadNavbarPetAvatar();
+}
+        else { showAlert(data.message||'Upload failed.','error'); }
+      } catch { showAlert('Upload failed.','error'); }
+      e.target.value = '';
+    };
+  }
+  loadMyPet();
+function openImage(src){
+  document.getElementById("modalImg").src = src;
+  document.getElementById("imageModal").style.display = "flex";
+}
+
+function closeImage(){
+  document.getElementById("imageModal").style.display = "none";
+}
+</script>
+<div id="imageModal" class="image-modal" onclick="closeImage()">
+  <img id="modalImg">
+</div>
+</body>
+</html>

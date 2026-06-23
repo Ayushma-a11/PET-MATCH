@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>About – PetMatch</title>
+  <link rel="stylesheet" href="main.css"/>
+  <style>
+    .about-hero { background: linear-gradient(135deg,#2DD4BF 0%,#FF8E53 60%,#FF6B6B 100%); border-radius: 24px; padding: 4rem 3rem; color: white; text-align: center; margin-bottom: 2.5rem; }
+    .about-hero h1 { font-family: 'Playfair Display',serif; font-size: 2.6rem; margin-bottom: 0.8rem; }
+    .about-hero p { font-size: 1.05rem; opacity: 0.9; max-width: 540px; margin: 0 auto; line-height: 1.7; }
+    .mission-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-bottom: 2.5rem; }
+    .mission-card { background: white; border-radius: 18px; padding: 1.8rem; box-shadow: 0 4px 18px rgba(0,0,0,0.07); text-align: center; }
+    .mission-icon { font-size: 2.5rem; margin-bottom: 0.7rem; }
+    .mission-title { font-weight: 800; font-size: 1rem; color: #1A1A2E; margin-bottom: 0.5rem; }
+    .mission-desc { font-size: 0.85rem; color: #6B7280; line-height: 1.6; }
+    .team-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.3rem; margin-bottom: 2.5rem; }
+    .team-card { background: white; border-radius: 16px; padding: 1.5rem 1rem; text-align: center; box-shadow: 0 4px 18px rgba(0,0,0,0.06); }
+    .team-avatar { width: 70px; height: 70px; border-radius: 50%; background: linear-gradient(135deg,#FF6B6B,#FF8E53); display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 0.7rem; }
+    .team-name { font-weight: 800; font-size: 0.92rem; color: #1A1A2E; }
+    .team-role { font-size: 0.78rem; color: #9CA3AF; margin-top: 0.15rem; }
+    .about-cta { background: linear-gradient(135deg,#1A1A2E,#16213E); border-radius: 20px; padding: 2.5rem; text-align: center; color: white; }
+    .about-cta h2 { font-family: 'Playfair Display',serif; font-size: 1.8rem; margin-bottom: 0.5rem; }
+    .about-cta p { opacity: 0.8; margin-bottom: 1.3rem; }
+    @media (max-width: 768px) { .mission-grid { grid-template-columns: 1fr; } .team-grid { grid-template-columns: repeat(2,1fr); } }
+  </style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<main class="page-main">
+  <div class="about-hero">
+    <div style="font-size:3.5rem;margin-bottom:0.7rem">🐾</div>
+    <h1>About PetMatch</h1>
+    <p>We're on a mission to create meaningful connections between pets and help them find the perfect companions for play, socialising, and lifelong friendship.</p>
+  </div>
+  <div class="section-title">Our Mission</div>
+  <div class="section-sub">Why we built PetMatch</div>
+  <div class="mission-grid">
+    <div class="mission-card"><div class="mission-icon">❤️</div><div class="mission-title">Pet Wellbeing First</div><div class="mission-desc">Every pet deserves a companion who matches their personality, energy, and lifestyle.</div></div>
+    <div class="mission-card"><div class="mission-icon">🤝</div><div class="mission-title">Community Building</div><div class="mission-desc">Connecting pet owners in local communities to share experiences and arrange meet-ups.</div></div>
+    <div class="mission-card"><div class="mission-icon">🔬</div><div class="mission-title">Smart Matching</div><div class="mission-desc">Our algorithm considers temperament, health, breed compatibility, and lifestyle.</div></div>
+  </div>
+  <div class="section-title">Meet the Team</div>
+  <div class="section-sub">Pet lovers building for pet lovers</div>
+  <div class="team-grid">
+    <div class="team-card"><div class="team-avatar">👩‍💻</div><div class="team-name">Ayushma Panthi</div><div class="team-role">Founder & CEO</div></div>
+    <div class="team-card"><div class="team-avatar">👨‍🎨</div><div class="team-name">Ayushma Panthi</div><div class="team-role">Design Lead</div></div>
+    <div class="team-card"><div class="team-avatar">👩‍🔬</div><div class="team-name">Swyam Singh</div><div class="team-role">Backend Engineer</div></div>
+    <div class="team-card"><div class="team-avatar">👨‍💼</div><div class="team-name">Abiskar Panthi</div><div class="team-role">Community Manager</div></div>
+  </div>
+  <div class="about-cta">
+    <h2>Ready to find your pet's match? 🐾</h2>
+    <p>Join thousands of happy pet owners who've found perfect companions on PetMatch.</p>
+    <a href="discover.html" class="btn btn-primary">Start Discovering</a>
+  </div>
+</main>
+<div id="footer-placeholder"></div>
+<script src="auth.js"></script>
+<script>
+  if (!requireAuth()) {}
+  document.getElementById('nav-placeholder').innerHTML = renderNav('about');
+  setTimeout(() => {
+  const menuBtn = document.getElementById("menuToggle");
+  const navLinks = document.getElementById("navLinks");
+
+  if(menuBtn){
+    menuBtn.addEventListener("click", () => {
+      navLinks.classList.toggle("show");
+    });
+  }
+}, 100);
+  loadNavbarPetAvatar();
+  document.getElementById('footer-placeholder').innerHTML = renderFooter();
+  attachLogout();
+</script>
+</body>
+</html>

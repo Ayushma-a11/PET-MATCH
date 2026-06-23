@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Verify Email – PetMatch</title>
+  <link rel="stylesheet" href="main.css"/>
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #fff8f0, #fce7f3); }
+    .verify-box { background: white; border-radius: 20px; padding: 3rem 2.5rem; max-width: 440px; width: 100%; text-align: center; box-shadow: 0 8px 40px rgba(0,0,0,0.1); }
+    .verify-icon { font-size: 4rem; margin-bottom: 1rem; }
+    .verify-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: #1A1A2E; margin-bottom: 0.5rem; }
+    .verify-sub { color: #6B7280; line-height: 1.6; margin-bottom: 1.5rem; }
+  </style>
+</head>
+<body>
+<div class="verify-box">
+  <div class="verify-icon" id="icon">🔄</div>
+  <div class="verify-title" id="title">Verifying…</div>
+  <div class="verify-sub" id="msg">Please wait while we verify your email address.</div>
+  <div id="action"></div>
+</div>
+<script src="auth.js"></script>
+<script>
+  (async () => {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token') || location.pathname.split('/').pop();
+    if (!token || token === 'verify-email.html') {
+      document.getElementById('icon').textContent = '❓';
+      document.getElementById('title').textContent = 'No Token Found';
+      document.getElementById('msg').textContent = 'Please check your email for the verification link.';
+      document.getElementById('action').innerHTML = '<a href="login.html" class="btn btn-primary" style="margin-top:1rem">Go to Login</a>';
+      return;
+    }
+    try {
+      const res = await fetch(`https://petmatch-mu.vercel.app/api/auth/verify/${token}`);
+      const data = await res.json();
+      if (res.ok || data.success || data.message?.toLowerCase().includes('verif')) {
+        document.getElementById('icon').textContent = '✅';
+        document.getElementById('title').textContent = 'Email Verified!';
+        document.getElementById('msg').textContent = 'Your email has been verified. You can now sign in.';
+        document.getElementById('action').innerHTML = '<a href="login.html" class="btn btn-primary" style="margin-top:1rem">Sign In Now</a>';
+      } else {
+        document.getElementById('icon').textContent = '❌';
+        document.getElementById('title').textContent = 'Verification Failed';
+        document.getElementById('msg').textContent = data.message || 'Link may be invalid or expired.';
+        document.getElementById('action').innerHTML = '<a href="signup.html" class="btn btn-outline" style="margin-top:1rem">Back to Sign Up</a>';
+      }
+    } catch {
+      document.getElementById('icon').textContent = '⚠️';
+      document.getElementById('title').textContent = 'Something went wrong';
+      document.getElementById('msg').textContent = 'Could not connect. Please try again.';
+    }
+  })();
+</script>
+</body>
+</html>

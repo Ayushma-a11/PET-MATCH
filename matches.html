@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Matches – PetMatch</title>
+  <link rel="stylesheet" href="main.css"/>
+  <style>
+    .match-banner { background: linear-gradient(135deg,#FF6B6B,#FF8E53); border-radius: 20px; padding: 2rem 2.5rem; color: white; margin-bottom: 2rem; }
+    .match-banner h2 { font-family: 'Playfair Display',serif; font-size: 1.8rem; margin-bottom: 0.3rem; }
+    .match-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr)); gap: 1.3rem; }
+    .match-card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,0.07); position: relative; }
+    .match-heart { position: absolute; top: 0.7rem; right: 0.7rem; background: #FF6B6B; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
+    .match-img { width: 100%; height: 160px; background: linear-gradient(135deg,#fce7f3,#fff8f0); display: flex; align-items: center; justify-content: center; font-size: 4rem; }
+    .match-img img { width: 100%; height: 100%; object-fit: cover; }
+    .match-info { padding: 1rem; }
+    .match-name { font-weight: 800; font-size: 1rem; margin-bottom: 0.3rem; }
+    .match-meta { font-size: 0.8rem; color: #6B7280; margin-bottom: 0.6rem; }
+    .btn-msg { width: 100%; padding: 0.45rem; border-radius: 8px; border: none; background: linear-gradient(135deg,#2DD4BF,#0EA5E9); color: white; font-weight: 700; font-size: 0.83rem; cursor: pointer; }
+    .empty { text-align: center; padding: 4rem 2rem; }
+  </style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<main class="page-main">
+  <div class="match-banner">
+    <h2>💕 Your Matches</h2>
+    <p>Pets you've liked. Connect with their owners to arrange a meet-up!</p>
+  </div>
+  <div class="section-title">Liked Pets</div>
+  <div class="section-sub">Pets you've expressed interest in</div>
+  <div class="match-grid" id="matchGrid"><div class="loading"><div class="spinner"></div> Loading…</div></div>
+</main>
+<div id="footer-placeholder"></div>
+<script src="auth.js"></script>
+<script>
+  if (!requireAuth()) {}
+  document.getElementById('nav-placeholder').innerHTML = renderNav('matches');
+  setTimeout(() => {
+  const menuBtn = document.getElementById("menuToggle");
+  const navLinks = document.getElementById("navLinks");
+
+  if(menuBtn){
+    menuBtn.addEventListener("click", () => {
+      navLinks.classList.toggle("show");
+    });
+  }
+}, 100);
+  loadNavbarPetAvatar();
+  document.getElementById('footer-placeholder').innerHTML = renderFooter();
+  attachLogout();
+  async function loadMatches() {
+    const liked = JSON.parse(localStorage.getItem('pm_liked') || '[]');
+    const grid = document.getElementById('matchGrid');
+    if (!liked.length) {
+      grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><p style="font-size:3rem">🐾</p><p style="color:#6B7280;margin:0.7rem 0">No matches yet! Head to Discover to like some pets.</p><a href="discover.html" class="btn btn-primary">Discover Pets</a></div>`;
+      return;
+    }
+    try {
+      const data = await apiGet('/pet');
+      const allPets = data.data || data.pets || (Array.isArray(data) ? data : []);
+      const matches = allPets.filter(p => liked.includes(p._id));
+      if (!matches.length) { grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><p style="font-size:2rem">💔</p><p style="color:#6B7280">Liked pets not found. Try discovering more!</p><a href="discover.html" class="btn btn-primary" style="margin-top:1rem">Discover</a></div>`; return; }
+      grid.innerHTML = matches.map(pet => `
+        <div class="match-card">
+          <div class="match-heart">❤️</div>
+          <div class="match-img">${pet.image?`<img src="${pet.image}" alt="${pet.name}" onerror="this.parentElement.innerHTML='${pet.category==='Cat'?'😺':'🐶'}'"/>`:(pet.category==='Cat'?'😺':'🐶')}</div>
+          <div class="match-info">
+            <div class="match-name">${pet.name}</div>
+            <div class="match-meta">${pet.category||''} ${pet.gender?'· '+pet.gender:''} ${pet.age?'· '+pet.age+'y':''}</div>
+            <button class="btn-msg" onclick="window.location.href='messages.html'">💬 Message Owner</button>
+          </div>
+        </div>`).join('');
+    } catch { grid.innerHTML = '<p style="color:#6B7280;padding:1rem">Could not load matches.</p>'; }
+  }
+  loadMatches();
+</script>
+</body>
+</html>

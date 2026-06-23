@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Home – PetMatch</title>
+  <link rel="stylesheet" href="main.css"/>
+  <style>
+    .hero { background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 50%, #2DD4BF 100%); border-radius: 24px; padding: 3.5rem 2.5rem; color: white; margin-bottom: 2.5rem; position: relative; overflow: hidden; }
+    .hero::after { content: '🐾'; position: absolute; right: 31rem; top: 75%; transform: translateY(-50%); font-size: 8rem; opacity: 0.15; }
+    .hero h1 { font-family: 'Playfair Display', serif; font-size: 2.4rem; margin-bottom: 0.7rem; }
+    .hero p { font-size: 1.05rem; opacity: 0.92; margin-bottom: 1.5rem; max-width: 500px; }
+    .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-white { background: white; color: #FF6B6B; font-weight: 700; border-radius: 12px; padding: 0.7rem 1.6rem; text-decoration: none; transition: all 0.2s; }
+    .btn-white:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+    .btn-ghost { background: rgba(255,255,255,0.2); color: white; border: 2px solid rgba(255,255,255,0.5); border-radius: 12px; padding: 0.7rem 1.6rem; text-decoration: none; transition: all 0.2s; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.2rem; margin-bottom: 2.5rem; }
+    .stat-card { background: white; border-radius: 16px; padding: 1.5rem; text-align: center; box-shadow: 0 4px 18px rgba(0,0,0,0.07); }
+    .stat-num { font-family: 'Playfair Display', serif; font-size: 2rem; color: #FF6B6B; }
+    .stat-label { color: #6B7280; font-size: 0.85rem; margin-top: 0.3rem; }
+    .pets-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr)); gap: 1.3rem; }
+    .pet-card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,0.07); transition: transform 0.2s; cursor: pointer; }
+    .pet-card:hover { transform: translateY(-4px); }
+    .pet-img { width: 100%; height: 160px; background: linear-gradient(135deg,#fce7f3,#fff8f0); display: flex; align-items: center; justify-content: center; font-size: 4rem; }
+    .pet-img img { width: 100%; height: 100%; object-fit: cover; }
+    .pet-info { padding: 1rem; }
+    .pet-name { font-weight: 800; font-size: 1rem; color: #1A1A2E; margin-bottom: 0.3rem; }
+    .pet-meta { font-size: 0.8rem; color: #6B7280; display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+    .how-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 1rem; }
+    .how-card { background: white; border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 18px rgba(0,0,0,0.06); }
+    .how-icon { font-size: 2rem; margin-bottom: 0.7rem; }
+    .how-title { font-weight: 800; margin-bottom: 0.3rem; }
+    .how-desc { font-size: 0.85rem; color: #6B7280; line-height: 1.6; }
+    .hero-pets{
+    position:absolute;
+    right:50px;
+    bottom:25px;
+    width:400px;
+    height:280px;
+}
+
+.hero-pets img{
+    width:200px;
+    height:260px;
+    object-fit:cover;
+    border-radius:24px;
+    box-shadow:0 10px 25px rgba(0,0,0,.15);
+}
+
+.dog-card{
+    position:absolute;
+    left:0;
+    bottom:0;
+    animation: floatDog 4s ease-in-out infinite;
+}
+
+.cat-card{
+    position:absolute;
+    right:0;
+    bottom:10px;
+    animation: floatCat 5s ease-in-out infinite;
+}
+
+@keyframes floatDog{
+    0%,100%{
+        transform:translateY(0) rotate(-8deg);
+    }
+    50%{
+        transform:translateY(-12px) rotate(-8deg);
+    }
+}
+
+@keyframes floatCat{
+    0%,100%{
+        transform:translateY(0) rotate(8deg);
+    }
+    50%{
+        transform:translateY(-18px) rotate(8deg);
+    }
+}
+    @media (max-width: 768px) {
+
+  .stats-grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .how-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 2rem 1.2rem;
+  }
+
+  .hero h1 {
+    font-size: 1.8rem;
+  }
+
+  .hero p {
+    max-width: 100%;
+  }
+
+  .hero-btns {
+    justify-content: center;
+  }
+
+  .hero-pets {
+    position: static;
+    width: 100%;
+    height: auto;
+    margin-top: 25px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+  }
+
+  .hero-pets img {
+    position: static;
+    width: 130px;
+    height: 180px;
+  }
+
+  .hero::after {
+    display: none;
+  }
+}
+  </style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<main class="page-main">
+  <div class="hero">
+    <h1>Find Your Pet's<br>Perfect Companion 🐾</h1>
+    <p>Smart matching based on breed, behavior, and lifestyle. Connect with pet owners nearby.</p>
+    <div class="hero-btns">
+      <a href="discover.html" class="btn-white">🔍 Discover Pets</a>
+      <a href="profile.html" class="btn-ghost">+ Add Your Pet</a>
+    </div>
+    <!-- Floating Pet Cards -->
+  <div class="hero-pets">
+    <img src="dogfront.png" class="dog-card" alt="Dog">
+    <img src="newestcat.png" class="cat-card" alt="Cat">
+  </div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num" id="totalPets">–</div><div class="stat-label">Pets Listed</div></div>
+    <div class="stat-card"><div class="stat-num">😺🐶</div><div class="stat-label">Cats & Dogs</div></div>
+    <div class="stat-card"><div class="stat-num">❤️</div><div class="stat-label">Matches Made</div></div>
+  </div>
+  <div class="section-title">Recent Pets</div>
+  <div class="section-sub">The latest companions looking for a match</div>
+  <div class="pets-grid" id="petsGrid"><div class="loading"><div class="spinner"></div> Loading pets…</div></div>
+  <div style="margin-top:2.5rem">
+    <div class="section-title">How It Works</div>
+    <div class="section-sub">Three simple steps to find a match</div>
+    <div class="how-grid">
+      <div class="how-card"><div class="how-icon">📋</div><div class="how-title">Create a Profile</div><div class="how-desc">Add your pet's details — breed, age, personality, and lifestyle preferences.</div></div>
+      <div class="how-card"><div class="how-icon">🔍</div><div class="how-title">Discover Pets</div><div class="how-desc">Browse pets nearby. Like or pass based on compatibility and shared traits.</div></div>
+      <div class="how-card"><div class="how-icon">💬</div><div class="how-title">Connect & Chat</div><div class="how-desc">When it's a mutual match, chat with the owner and arrange a meet-up!</div></div>
+    </div>
+  </div>
+</main>
+<div id="footer-placeholder"></div>
+<script src="auth.js"></script>
+<script>
+  if (!requireAuth()) {}
+  document.getElementById('nav-placeholder').innerHTML = renderNav('home');
+  setTimeout(() => {
+  const menuBtn = document.getElementById("menuToggle");
+  const navLinks = document.getElementById("navLinks");
+
+  if(menuBtn){
+    menuBtn.addEventListener("click", () => {
+      navLinks.classList.toggle("show");
+    });
+  }
+}, 100);
+  loadNavbarPetAvatar();
+  document.getElementById('footer-placeholder').innerHTML = renderFooter();
+  attachLogout();
+  (async () => {
+    try {
+      const data = await apiGet('/pet');
+      const pets = data.data || data.pets || (Array.isArray(data) ? data : []);
+      document.getElementById('totalPets').textContent = Array.isArray(pets) ? pets.length : '–';
+      const grid = document.getElementById('petsGrid');
+      if (!Array.isArray(pets) || !pets.length) { grid.innerHTML = '<p style="color:#6B7280;padding:1rem">No pets listed yet.</p>'; return; }
+      grid.innerHTML = pets.slice(0,8).map(pet => `
+        <div class="pet-card" onclick="window.location.href='discover.html'">
+          <div class="pet-img">${pet.image ? `<img src="${pet.image}" alt="${pet.name}" onerror="this.parentElement.innerHTML='${pet.category==='Cat'?'😺':'🐶'}'"/>` : (pet.category==='Cat'?'😺':'🐶')}</div>
+          <div class="pet-info">
+            <div class="pet-name">${pet.name}</div>
+            <div class="pet-meta">
+              <span class="badge ${pet.category==='Cat'?'badge-cat':'badge-dog'}">${pet.category||'Pet'}</span>
+              <span class="badge ${pet.gender==='Female'?'badge-female':'badge-male'}">${pet.gender||''}</span>
+              ${pet.age?`<span>${pet.age}y</span>`:''}
+              ${pet.breed?`<span>· ${pet.breed}</span>`:''}
+            </div>
+          </div>
+        </div>`).join('');
+    } catch { document.getElementById('petsGrid').innerHTML = '<p style="color:#6B7280;padding:1rem">Could not load pets.</p>'; }
+  })();
+</script>
+</body>
+</html>

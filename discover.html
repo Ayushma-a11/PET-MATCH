@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Discover – PetMatch</title>
+  <link rel="stylesheet" href="main.css"/>
+  <style>
+    .filters { background: white; border-radius: 16px; padding: 1.2rem 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.06); display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; }
+    .filter-group { display: flex; flex-direction: column; gap: 0.3rem; min-width: 140px; }
+    .filter-group label { font-size: 0.8rem; font-weight: 700; color: #6B7280; text-transform: uppercase; letter-spacing: 0.5px; }
+    .filter-group select { padding: 0.5rem 0.8rem; border: 2px solid #E5E7EB; border-radius: 8px; font-family: 'Nunito',sans-serif; font-size: 0.88rem; }
+    .filter-group select:focus { outline: none; border-color: #FF6B6B; }
+    .pets-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(240px,1fr)); gap: 1.4rem; }
+    .pet-card { background: white; border-radius: 18px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); transition: transform 0.2s; }
+    .pet-card:hover { transform: translateY(-5px); }
+    .pet-img { width: 100%; height: 200px; background: linear-gradient(135deg,#fce7f3,#fff8f0); display: flex; align-items: center; justify-content: center; font-size: 5rem; }
+    .pet-img img { width: 100%; height: 100%; object-fit: cover; }
+    .pet-body { padding: 1.1rem; }
+    .pet-name { font-weight: 800; font-size: 1.08rem; color: #1A1A2E; margin-bottom: 0.4rem; }
+    .pet-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+    .pet-desc { font-size: 0.82rem; color: #6B7280; line-height: 1.5; margin-bottom: 0.8rem; }
+    .pet-actions { display: flex; gap: 0.6rem; }
+    .btn-like { flex: 1; padding: 0.5rem; border-radius: 10px; border: none; background: linear-gradient(135deg,#FF6B6B,#FF8E53); color: white; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .btn-like:hover { opacity: 0.85; }
+    .btn-pass { flex: 1; padding: 0.5rem; border-radius: 10px; border: 2px solid #E5E7EB; background: white; color: #6B7280; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .btn-pass:hover { border-color: #FF6B6B; color: #FF6B6B; }
+    .no-results { text-align: center; padding: 3rem; color: #6B7280; }
+    .swipe-container{
+  max-width:420px;
+  margin:0 auto;
+}
+
+.swipe-buttons{
+  display:flex;
+  justify-content:center;
+  gap:30px;
+  margin-top:20px;
+}
+
+.swipe-btn{
+  width:70px;
+  height:70px;
+  border:none;
+  border-radius:50%;
+  cursor:pointer;
+  font-size:28px;
+  box-shadow:0 4px 15px rgba(0,0,0,.15);
+}
+
+.like-btn{
+  background:#FF6B6B;
+  color:white;
+}
+
+.pass-btn{
+  background:white;
+}
+.tinder-card{
+  touch-action:none;
+  user-select:none;
+  cursor:grab;
+}
+
+.tinder-card .pet-img{
+  height:450px;
+}
+.tinder-card{
+  touch-action:none;
+  user-select:none;
+  cursor:grab;
+  transition:transform .25s ease;
+}
+
+.tinder-card .pet-img{
+  height:450px;
+}
+
+.swipe-like{
+  transform:translateX(600px) rotate(25deg);
+}
+
+.swipe-pass{
+  transform:translateX(-600px) rotate(-25deg);
+}
+.card-wrapper{
+  position: relative;
+  max-width: 420px;
+  margin: auto;
+}
+
+.nav-arrow{
+  position: absolute;
+  top: 40%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  background: #FF6B6B;
+  color: white;
+  font-size: 24px;
+  font-weight: bold;
+  z-index: 100;
+}
+
+.left-arrow{
+  left: -32px;
+}
+
+.right-arrow{
+  right: -32px;
+}
+
+.nav-arrow:hover{
+  background: #FF8E53;
+}
+  </style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<main class="page-main">
+  <div class="section-title">Discover Pets 🔍</div>
+  <div class="section-sub">Browse all available companions</div>
+  <div class="filters">
+    <div class="filter-group"><label>Category</label><select id="filterCat"><option value="">All</option><option value="Dog">🐶 Dogs</option><option value="Cat">😺 Cats</option></select></div>
+    <div class="filter-group"><label>Gender</label><select id="filterGender"><option value="">All</option><option value="Male">Male</option><option value="Female">Female</option></select></div>
+    <div class="filter-group"><label>Temperament</label><select id="filterTemp"><option value="">All</option><option>Friendly</option><option>Calm</option><option>Playful</option><option>Shy</option><option>Aggressive</option></select></div>
+    <div class="filter-group"><label>Energy</label><select id="filterEnergy"><option value="">All</option><option>Low</option><option>Medium</option><option>High</option></select></div>
+    <button class="btn btn-primary" style="padding:0.5rem 1.2rem;font-size:0.88rem" onclick="applyFilters()">Filter</button>
+    <button class="btn btn-outline" style="padding:0.5rem 1.2rem;font-size:0.88rem" onclick="resetFilters()">Reset</button>
+  </div>
+  <div class="swipe-container">
+
+  <div class="card-wrapper">
+
+  <button class="nav-arrow left-arrow" onclick="prevPet()">
+    &lt;
+  </button>
+
+  <div id="petCard">
+    <div class="loading">
+      <div class="spinner"></div>
+      Loading pets…
+    </div>
+  </div>
+
+  <button class="nav-arrow right-arrow" onclick="nextPet()">
+    &gt;
+  </button>
+
+</div>
+
+  <div class="swipe-buttons">
+    <button class="swipe-btn pass-btn" onclick="passCurrentPet()">
+      ❌
+    </button>
+
+    <button class="swipe-btn like-btn" onclick="likeCurrentPet()">
+      ❤️
+    </button>
+  </div>
+
+</div>
+</main>
+<div id="footer-placeholder"></div>
+<script src="auth.js"></script>
+<script>
+if (!requireAuth()) {}
+
+document.getElementById('nav-placeholder').innerHTML =
+  renderNav('discover');
+setTimeout(() => {
+  const menuBtn = document.getElementById("menuToggle");
+  const navLinks = document.getElementById("navLinks");
+
+  if(menuBtn){
+    menuBtn.addEventListener("click", () => {
+      navLinks.classList.toggle("show");
+    });
+  }
+}, 100);
+
+loadNavbarPetAvatar();
+
+document.getElementById('footer-placeholder').innerHTML =
+  renderFooter();
+
+attachLogout();
+
+let allPets = [];
+let originalPets = [];
+let currentIndex = 0;
+
+async function loadPets() {
+
+  try {
+
+    const data = await apiGet('/pet');
+
+    allPets =
+      data.data ||
+      data.pets ||
+      (Array.isArray(data) ? data : []);
+
+    const user = getUser();
+
+allPets = allPets.filter(
+  pet => pet.ownerId?.email !== user?.email
+);
+
+originalPets = [...allPets];
+
+    currentIndex = 0;
+
+    showCurrentPet();
+
+  } catch {
+
+    document.getElementById('petCard').innerHTML =
+      '<p style="padding:1rem">Could not load pets.</p>';
+  }
+}
+
+function showCurrentPet() {
+
+  const container =
+    document.getElementById("petCard");
+
+  if (currentIndex >= allPets.length) {
+
+    container.innerHTML = `
+      <div class="no-results">
+        <h2>No More Pets 🐾</h2>
+        <p>You have viewed all available pets.</p>
+      </div>
+    `;
+
+    return;
+  }
+
+  const pet = allPets[currentIndex];
+
+  container.innerHTML = `
+    <div class="pet-card tinder-card" id="activeCard">
+
+      <div class="pet-img">
+        ${
+          pet.image
+          ? `<img src="${pet.image}"
+                  alt="${pet.name}"
+                  onerror="this.parentElement.innerHTML='${
+                    pet.category === 'Cat'
+                    ? '😺'
+                    : '🐶'
+                  }'">`
+          : (
+              pet.category === "Cat"
+              ? "😺"
+              : "🐶"
+            )
+        }
+      </div>
+
+      <div class="pet-body">
+
+        <div class="pet-name">
+          ${pet.name}
+        </div>
+
+        <div class="pet-tags">
+
+          <span class="badge">
+            ${pet.category || ""}
+          </span>
+
+          <span class="badge">
+            ${pet.breed || ""}
+          </span>
+
+          <span class="badge">
+            ${pet.gender || ""}
+          </span>
+
+          ${
+            pet.age
+            ? `<span class="badge">${pet.age}y</span>`
+            : ""
+          }
+
+        </div>
+
+        ${
+          pet.behavior?.temperament
+          ? `
+          <div class="pet-desc">
+            🎭 ${pet.behavior.temperament}
+            · ⚡ ${pet.behavior.energyLevel || "-"}
+          </div>
+          `
+          : ""
+        }
+
+      </div>
+
+    </div>
+  `;
+
+  enableSwipe();
+}
+
+function likeCurrentPet() {
+
+  const pet = allPets[currentIndex];
+
+  const liked =
+    JSON.parse(
+      localStorage.getItem("pm_liked") || "[]"
+    );
+
+  if (!liked.includes(pet._id)) {
+    liked.push(pet._id);
+  }
+
+  localStorage.setItem(
+    "pm_liked",
+    JSON.stringify(liked)
+  );
+
+  const card =
+    document.getElementById("activeCard");
+
+  if (card) {
+    card.classList.add("swipe-like");
+  }
+
+  setTimeout(() => {
+
+    currentIndex++;
+
+    showCurrentPet();
+
+  }, 250);
+}
+
+function passCurrentPet() {
+
+  const card =
+    document.getElementById("activeCard");
+
+  if (card) {
+    card.classList.add("swipe-pass");
+  }
+
+  setTimeout(() => {
+
+    currentIndex++;
+
+    showCurrentPet();
+
+  }, 250);
+}
+function nextPet() {
+  if (currentIndex < allPets.length - 1) {
+    currentIndex++;
+    showCurrentPet();
+  }
+}
+
+function prevPet() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    showCurrentPet();
+  }
+}
+
+function enableSwipe() {
+
+  const card =
+    document.getElementById("activeCard");
+
+  if (!card) return;
+
+  let startX = 0;
+  let currentX = 0;
+  let dragging = false;
+
+  card.onpointerdown = (e) => {
+
+    dragging = true;
+
+    startX = e.clientX;
+  };
+
+  card.onpointermove = (e) => {
+
+    if (!dragging) return;
+
+    currentX =
+      e.clientX - startX;
+
+    card.style.transform =
+      `translateX(${currentX}px)
+       rotate(${currentX / 12}deg)`;
+  };
+
+  card.onpointerup = () => {
+
+    if (!dragging) return;
+
+    dragging = false;
+
+    if (currentX > 120) {
+
+      likeCurrentPet();
+
+    } else if (currentX < -120) {
+
+      passCurrentPet();
+
+    } else {
+
+      card.style.transform =
+        "translateX(0) rotate(0)";
+    }
+  };
+}
+
+function applyFilters() {
+
+  const cat =
+    document.getElementById('filterCat').value;
+
+  const gender =
+    document.getElementById('filterGender').value;
+
+  const temp =
+    document.getElementById('filterTemp').value;
+
+  const energy =
+    document.getElementById('filterEnergy').value;
+
+  allPets = originalPets.filter(p => {
+
+    if (cat && p.category !== cat)
+      return false;
+
+    if (gender && p.gender !== gender)
+      return false;
+
+    if (
+      temp &&
+      p.behavior?.temperament !== temp
+    )
+      return false;
+
+    if (
+      energy &&
+      p.behavior?.energyLevel !== energy
+    )
+      return false;
+
+    return true;
+  });
+
+  currentIndex = 0;
+
+  showCurrentPet();
+}
+
+function resetFilters() {
+
+  [
+    'filterCat',
+    'filterGender',
+    'filterTemp',
+    'filterEnergy'
+  ].forEach(id => {
+
+    document.getElementById(id).value = '';
+  });
+
+  allPets = [...originalPets];
+
+  currentIndex = 0;
+
+  showCurrentPet();
+}
+
+loadPets();
+</script>
+</body>
+</html>

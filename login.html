@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign In – PetMatch</title>
+  <link rel="stylesheet" href="main.css"/>
+  <style>
+    .auth-wrap { display: flex; min-height: 100vh; width: 100%; }
+    .auth-left {
+      flex: 1; background: linear-gradient(160deg, #2DD4BF 0%, #FF8E53 60%, #FF6B6B 100%);
+      display: flex; flex-direction: column; justify-content: center; padding: 3rem; color: white;
+    }
+    .auth-left h1 { font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-bottom: 1rem; }
+    .auth-left p { font-size: 1.05rem; opacity: 0.9; line-height: 1.7; }
+    .auth-paws { font-size: 3rem; margin-bottom: 1.5rem; }
+    .auth-right {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: 2rem; background: white;
+    }
+    .auth-box { width: 100%; max-width: 400px; }
+    .auth-title { font-family: 'Playfair Display', serif; font-size: 1.9rem; color: #1A1A2E; margin-bottom: 0.3rem; }
+    .auth-sub { color: #6B7280; margin-bottom: 1.6rem; font-size: 0.9rem; }
+    .forgot-link { text-align: right; font-size: 0.83rem; margin-top: -0.6rem; margin-bottom: 1rem; }
+    .forgot-link a { color: #FF6B6B; text-decoration: none; font-weight: 600; }
+    .auth-footer-link { text-align: center; margin-top: 1.2rem; font-size: 0.88rem; color: #6B7280; }
+    .auth-footer-link a { color: #FF6B6B; font-weight: 700; text-decoration: none; }
+    @media (max-width: 768px) { .auth-left { display: none; } }
+  </style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-left">
+    <div class="auth-paws">🐾</div>
+    <h1>Welcome Back!</h1>
+    <p>Your pets are waiting. Sign in to continue finding the perfect match.</p>
+  </div>
+  <div class="auth-right">
+    <div class="auth-box">
+      <div class="auth-title">Sign In</div>
+      <div class="auth-sub">Enter your credentials to continue</div>
+      <div id="alert"></div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="you@example.com"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Your password"/>
+      </div>
+      <div class="forgot-link"><a href="forgot-password.html">Forgot password?</a></div>
+      <button class="btn btn-primary" style="width:100%" id="loginBtn">Sign In</button>
+      <div class="auth-footer-link">Don't have an account? <a href="signup.html">Sign Up</a></div>
+    </div>
+  </div>
+</div>
+<script src="auth.js"></script>
+<script>
+  redirectIfAuth();
+  async function doLogin() {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const alertEl = document.getElementById('alert');
+    alertEl.innerHTML = '';
+    if (!email || !password) { alertEl.innerHTML = '<div class="alert alert-error">Please enter email and password.</div>'; return; }
+    document.getElementById('loginBtn').textContent = 'Signing in…';
+    document.getElementById('loginBtn').disabled = true;
+    try {
+  const res = await fetch('https://petmatch-mu.vercel.app/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  });
+
+  const data = await res.json();
+
+  console.log("LOGIN RESPONSE:", data);
+
+  if (res.ok) {
+
+    const token =
+      data.token ||
+      data.accessToken ||
+      data.jwt ||
+      data.data?.token ||
+      data.data?.accessToken ||
+      data.data?.jwt;
+
+    if (token) {
+      setToken(token);
+    }
+
+    setUser(
+      data.user ||
+      data.data?.user ||
+      { email }
+    );
+
+    window.location.href = 'index.html';
+
+  } else {
+
+    alertEl.innerHTML =
+      `<div class="alert alert-error">${data.message || 'Invalid credentials.'}</div>`;
+
+    document.getElementById('loginBtn').textContent = 'Sign In';
+    document.getElementById('loginBtn').disabled = false;
+  }
+
+} catch (err) {
+
+  console.error(err);
+
+  alertEl.innerHTML =
+    '<div class="alert alert-error">Network error. Please try again.</div>';
+
+  document.getElementById('loginBtn').textContent = 'Sign In';
+  document.getElementById('loginBtn').disabled = false;
+}
+  }
+  document.getElementById('loginBtn').addEventListener('click', doLogin);
+  document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>
