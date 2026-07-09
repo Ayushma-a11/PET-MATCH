@@ -50,29 +50,84 @@
   document.getElementById('footer-placeholder').innerHTML = renderFooter();
   attachLogout();
   async function loadMatches() {
-    const liked = JSON.parse(localStorage.getItem('pm_liked') || '[]');
-    const grid = document.getElementById('matchGrid');
-    if (!liked.length) {
-      grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><p style="font-size:3rem">🐾</p><p style="color:#6B7280;margin:0.7rem 0">No matches yet! Head to Discover to like some pets.</p><a href="discover.html" class="btn btn-primary">Discover Pets</a></div>`;
+  const grid = document.getElementById("matchGrid");
+
+  grid.innerHTML = `
+    <div class="loading">
+      <div class="spinner"></div>
+      Loading...
+    </div>
+  `;
+
+  try {
+    // apiGet automatically sends the access token
+    const data = await apiGet("/match");
+    // Show the API response in the browser console
+console.log("Match API Response:", data);
+
+    // Depending on API response
+    const matches = data.data || data.matches || (Array.isArray(data) ? data : []);
+
+    if (!matches.length) {
+      grid.innerHTML = `
+        <div class="empty" style="grid-column:1/-1">
+          <p style="font-size:3rem">🐾</p>
+          <p style="color:#6B7280;margin:10px 0;">
+            No matches yet! Head to Discover and like some pets.
+          </p>
+          <a href="discover.html" class="btn btn-primary">
+            Discover Pets
+          </a>
+        </div>
+      `;
       return;
     }
-    try {
-      const data = await apiGet('/pet');
-      const allPets = data.data || data.pets || (Array.isArray(data) ? data : []);
-      const matches = allPets.filter(p => liked.includes(p._id));
-      if (!matches.length) { grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><p style="font-size:2rem">💔</p><p style="color:#6B7280">Liked pets not found. Try discovering more!</p><a href="discover.html" class="btn btn-primary" style="margin-top:1rem">Discover</a></div>`; return; }
-      grid.innerHTML = matches.map(pet => `
-        <div class="match-card">
-          <div class="match-heart">❤️</div>
-          <div class="match-img">${pet.image?`<img src="${pet.image}" alt="${pet.name}" onerror="this.parentElement.innerHTML='${pet.category==='Cat'?'😺':'🐶'}'"/>`:(pet.category==='Cat'?'😺':'🐶')}</div>
-          <div class="match-info">
-            <div class="match-name">${pet.name}</div>
-            <div class="match-meta">${pet.category||''} ${pet.gender?'· '+pet.gender:''} ${pet.age?'· '+pet.age+'y':''}</div>
-            <button class="btn-msg" onclick="window.location.href='messages.html'">💬 Message Owner</button>
+
+    grid.innerHTML = matches.map(pet => `
+      <div class="match-card">
+        <div class="match-heart">❤️</div>
+
+        <div class="match-img">
+          ${
+            pet.image
+              ? `<img src="${pet.image}" alt="${pet.name}"
+                     onerror="this.parentElement.innerHTML='${
+                       pet.category === 'Cat' ? '😺' : '🐶'
+                     }'">`
+              : (pet.category === "Cat" ? "😺" : "🐶")
+          }
+        </div>
+
+        <div class="match-info">
+          <div class="match-name">${pet.name}</div>
+
+          <div class="match-meta">
+            ${pet.category || ""}
+            ${pet.gender ? " · " + pet.gender : ""}
+            ${pet.age ? " · " + pet.age + " years" : ""}
           </div>
-        </div>`).join('');
-    } catch { grid.innerHTML = '<p style="color:#6B7280;padding:1rem">Could not load matches.</p>'; }
+
+          <button class="btn-msg"
+            onclick="window.location.href='messages.html'">
+            💬 Message Owner
+          </button>
+        </div>
+      </div>
+    `).join("");
+
+  } catch (err) {
+    console.error(err);
+
+    grid.innerHTML = `
+      <div class="empty" style="grid-column:1/-1">
+        <p style="font-size:2rem">⚠️</p>
+        <p style="color:#6B7280">
+          Failed to load your matches.
+        </p>
+      </div>
+    `;
   }
+}
   loadMatches();
 </script>
 </body>

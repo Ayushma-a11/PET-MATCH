@@ -91,30 +91,87 @@
 
 .nav-arrow{
   position: absolute;
-  top: 40%;
+  top: 80%;
   transform: translateY(-50%);
-  width: 30px;
-  height: 30px;
+  width: 45px;
+  height: 45px;
   border: none;
   border-radius: 50%;
   cursor: pointer;
+
   background: #FF6B6B;
   color: white;
+
   font-size: 24px;
   font-weight: bold;
+
+  box-shadow: 0 4px 12px rgba(255,107,107,.3);
   z-index: 100;
-}
 
-.left-arrow{
-  left: -32px;
-}
-
-.right-arrow{
-  right: -32px;
+  transition: all .2s ease;
 }
 
 .nav-arrow:hover{
   background: #FF8E53;
+}
+
+.left-arrow{
+  left: -60px;
+}
+
+.right-arrow{
+  right: -60px;
+}
+
+/* Mobile */
+@media (max-width: 768px){
+
+  .nav-arrow{
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+
+    background: rgba(255,107,107,.85);
+
+    top: 35%;
+  }
+
+  .left-arrow{
+    left: 8px;
+  }
+
+  .right-arrow{
+    right: 8px;
+  }
+}
+@media (max-width: 768px){
+
+  .card-wrapper{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .nav-arrow{
+    position: static;
+    transform: none;
+
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+
+  .left-arrow,
+  .right-arrow{
+    left: auto;
+    right: auto;
+  }
+
+  .mobile-nav{
+    display: flex;
+    gap: 40px;
+    margin-top: 12px;
+  }
 }
   </style>
 </head>
@@ -135,10 +192,6 @@
 
   <div class="card-wrapper">
 
-  <button class="nav-arrow left-arrow" onclick="prevPet()">
-    &lt;
-  </button>
-
   <div id="petCard">
     <div class="loading">
       <div class="spinner"></div>
@@ -146,13 +199,22 @@
     </div>
   </div>
 
-  <button class="nav-arrow right-arrow" onclick="nextPet()">
-    &gt;
-  </button>
+  <div class="mobile-nav">
+
+    <button class="nav-arrow left-arrow" onclick="prevPet()">
+      &lt;
+    </button>
+
+    <button class="nav-arrow right-arrow" onclick="nextPet()">
+      &gt;
+    </button>
+
+  </div>
 
 </div>
 
   <div class="swipe-buttons">
+    
     <button class="swipe-btn pass-btn" onclick="passCurrentPet()">
       ❌
     </button>
@@ -160,6 +222,8 @@
     <button class="swipe-btn like-btn" onclick="likeCurrentPet()">
       ❤️
     </button>
+    
+
   </div>
 
 </div>
@@ -180,7 +244,7 @@ setTimeout(() => {
       navLinks.classList.toggle("show");
     });
   }
-}, 100);
+}, 100);  
 
 loadNavbarPetAvatar();
 
@@ -241,6 +305,7 @@ function showCurrentPet() {
   }
 
   const pet = allPets[currentIndex];
+  console.log(pet);
 
   container.innerHTML = `
     <div class="pet-card tinder-card" id="activeCard">
@@ -310,55 +375,80 @@ function showCurrentPet() {
   enableSwipe();
 }
 
-function likeCurrentPet() {
+async function likeCurrentPet() {
 
   const pet = allPets[currentIndex];
 
-  const liked =
-    JSON.parse(
-      localStorage.getItem("pm_liked") || "[]"
+  try {
+
+    const response = await fetch(
+      `https://petmatch-mu.vercel.app/api/pet/like/${pet._id}`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("pm_token")}`
+        }
+      }
     );
 
-  if (!liked.includes(pet._id)) {
-    liked.push(pet._id);
+    const result = await response.json();
+
+    console.log("LIKE STATUS:", response.status);
+    console.log("LIKE RESPONSE:", JSON.stringify(result, null, 2));
+alert(JSON.stringify(result));
+    if (!response.ok) {
+      alert(result.message);
+      return;
+    }
+
+  } catch (err) {
+    console.error(err);
+    return;
   }
 
-  localStorage.setItem(
-    "pm_liked",
-    JSON.stringify(liked)
-  );
-
-  const card =
-    document.getElementById("activeCard");
-
-  if (card) {
-    card.classList.add("swipe-like");
-  }
+  document.getElementById("activeCard")
+    ?.classList.add("swipe-like");
 
   setTimeout(() => {
-
     currentIndex++;
-
     showCurrentPet();
-
   }, 250);
 }
+async function passCurrentPet() {
 
-function passCurrentPet() {
+  const pet = allPets[currentIndex];
 
-  const card =
-    document.getElementById("activeCard");
+  try {
+
+    const response = await fetch(
+      `https://petmatch-mu.vercel.app/api/pet/dislike/${pet._id}`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("pm_token")}`
+        }
+      }
+    );
+
+    console.log("DISLIKE STATUS:", response.status);
+
+    const result = await response.json();
+
+    console.log("DISLIKE RESPONSE:", JSON.stringify(result, null, 2));
+
+  } catch (err) {
+    console.error("Dislike failed:", err);
+  }
+
+  const card = document.getElementById("activeCard");
 
   if (card) {
     card.classList.add("swipe-pass");
   }
 
   setTimeout(() => {
-
     currentIndex++;
-
     showCurrentPet();
-
   }, 250);
 }
 function nextPet() {

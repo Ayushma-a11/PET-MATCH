@@ -86,6 +86,70 @@
 .pet-photo-area img{
   cursor:pointer;
 }
+.pet-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, 320px);
+    justify-content:center;
+    gap:25px;
+    margin-top:25px;
+}
+
+.pet-card{
+    width:320px;
+    background:#fff;
+    border-radius:20px;
+    padding:18px;
+    text-align:center;
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+    transition:.3s;
+}
+
+.pet-card:hover{
+    transform:translateY(-6px);
+    box-shadow:0 18px 40px rgba(0,0,0,.15);
+}
+
+.pet-photo{
+    width:240px;
+    height:240px;
+    margin:0 auto 15px;
+    border-radius:50%;
+    overflow:hidden;
+    background:#FFF4F1;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.pet-photo img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.pet-card h3{
+    margin:12px 0 5px;
+}
+
+.pet-card .btn{
+    width:100%;
+    margin-top:15px;
+}
+.pet-card h3{
+    font-family:'Playfair Display', serif;
+    font-size:28px;
+    font-weight:700;
+    color:#FF6B6B;
+    margin:18px 0 8px;
+}
+
+.pet-card p{
+    margin:6px 0;
+    color:#5B6475;
+    font-size:16px;
+    font-weight:600;
+    line-height:1.5;
+}
   </style>
 </head>
 <body>
@@ -95,8 +159,8 @@
   <div class="section-sub">Manage your pet's listing</div>
   <div id="alert" style="margin-bottom:1rem"></div>
   <div class="tab-btns">
-    <button class="tab-btn active" id="tabView" onclick="showTab('view')">My Pet</button>
-    <button class="tab-btn" id="tabCreate" onclick="showTab('create')">+ Add / Edit Pet</button>
+    <button class="tab-btn active" id="tabView" onclick="showTab('view')">My Pets</button>
+    <button class="tab-btn" id="tabCreate" onclick="showTab('create')">+ Add New Pet</button>
   </div>
   <div id="tabViewContent">
     <div id="petView"><div class="loading"><div class="spinner"></div> Loading…</div></div>
@@ -182,6 +246,17 @@
   function renderPetCard(pet) {
     currentPetId = pet._id;
     document.getElementById('petView').innerHTML = `
+    <div style="margin-bottom:20px;">
+
+<button
+class="btn btn-outline"
+onclick="loadMyPet()">
+
+← Back to My Pets
+
+</button>
+
+</div>
       <div class="profile-layout">
         <div class="pet-card-big">
           <div class="pet-photo-wrapper">
@@ -289,10 +364,47 @@
 
     if (myPets.length > 0) {
 
-      const petWithImage =
-        myPets.find(p => p.image && p.image.trim() !== '');
+      let html = `
+<div class="pet-grid">
+`;
 
-      renderPetCard(petWithImage || myPets[0]);
+myPets.forEach(pet => {
+
+html += `
+<div class="pet-card">
+
+    <div class="pet-photo">
+
+        ${
+            pet.image
+            ? `<img src="${pet.image}">`
+            : `🐶`
+        }
+
+    </div>
+
+    <h3>${pet.name}</h3>
+
+    <p>${pet.category}</p>
+
+    <p>${pet.breed || ""}</p>
+
+    <button
+        class="btn btn-primary"
+        onclick="viewPet('${pet._id}')">
+
+        View Profile
+
+    </button>
+
+</div>
+`;
+
+});
+
+html += "</div>";
+
+document.getElementById("petView").innerHTML = html;
 
     } else {
 
@@ -307,6 +419,15 @@
   } catch (err) {
     console.error(err);
   }
+}
+async function viewPet(id){
+
+const data = await apiGet('/pet/' + id);
+
+const pet = data.data || data.pet || data;
+
+renderPetCard(pet);
+
 }
   document.getElementById('savePetBtn').addEventListener('click', async () => {
     const id = document.getElementById('petId').value;

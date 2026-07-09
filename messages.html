@@ -42,17 +42,22 @@
     <div class="conversations">
       <div class="conv-header">Chats</div>
       <div class="conv-list">
-        <div class="conv-item active" onclick="openChat(event,'Luna','😺','Hey! Is your pet available for a playdate?')">
+        <div class="conv-item active" onclick="openChat(
+event,
+'6a435cf246bc857f6a534ef4',
+'Luna',
+'😺'
+        )">
           <div class="conv-avatar">😺</div>
           <div style="flex:1;min-width:0"><div class="conv-name">Luna's Owner</div><div class="conv-preview">Hey! Is your pet available?</div></div>
           <div class="conv-time">2m</div>
         </div>
-        <div class="conv-item" onclick="openChat(event,'Bruno','🐶','Bruno would love to meet your dog!')">
+        <div class="conv-item" >
           <div class="conv-avatar">🐶</div>
           <div style="flex:1;min-width:0"><div class="conv-name">Bruno's Owner</div><div class="conv-preview">Bruno would love to meet!</div></div>
           <div class="conv-time">1h</div>
         </div>
-        <div class="conv-item" onclick="openChat(event,'Mochi','😺','When are you free for a meet?')">
+        <div class="conv-item" >
           <div class="conv-avatar">😺</div>
           <div style="flex:1;min-width:0"><div class="conv-name">Mochi's Owner</div><div class="conv-preview">When are you free?</div></div>
           <div class="conv-time">3h</div>
@@ -64,11 +69,7 @@
         <div class="chat-avatar" id="chatAvatar">😺</div>
         <div><div class="chat-name" id="chatName">Luna's Owner</div><div class="chat-status">● Online</div></div>
       </div>
-      <div class="messages-area" id="messagesArea">
-        <div class="msg msg-in">Hey! Is your pet available for a playdate this weekend? 🐾<div class="msg-time">2 min ago</div></div>
-        <div class="msg msg-out">Hi! Yes, that sounds amazing! What time works for you?<div class="msg-time">1 min ago</div></div>
-        <div class="msg msg-in">How about Saturday at 10am at the park?<div class="msg-time">Just now</div></div>
-      </div>
+      <div class="messages-area" id="messagesArea"></div>
       <div class="chat-input-row">
         <textarea class="chat-input" id="msgInput" rows="1" placeholder="Type a message…"></textarea>
         <button class="btn-send" id="sendBtn">➤</button>
@@ -77,9 +78,20 @@
   </div>
 </main>
 <div id="footer-placeholder"></div>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script src="auth.js"></script>
 <script>
   if (!requireAuth()) {}
+  const API_URL = "https://petmatch-chat.onrender.com";
+
+const token = localStorage.getItem("token");
+
+// current logged in user
+const currentUser = JSON.parse(localStorage.getItem("user"));
+
+const currentUserId = currentUser._id;
+
+let selectedUserId = "";
   document.getElementById('nav-placeholder').innerHTML = renderNav('messages');
   setTimeout(() => {
   const menuBtn = document.getElementById("menuToggle");
@@ -94,35 +106,121 @@
   loadNavbarPetAvatar();
   document.getElementById('footer-placeholder').innerHTML = renderFooter();
   attachLogout();
-  function openChat(e, name, avatar, preview) {
-    document.querySelectorAll('.conv-item').forEach(el => el.classList.remove('active'));
-    e.currentTarget.classList.add('active');
-    document.getElementById('chatAvatar').textContent = avatar;
-    document.getElementById('chatName').textContent = name + "'s Owner";
-    const area = document.getElementById('messagesArea');
-    area.innerHTML = `<div class="msg msg-in">${preview}<div class="msg-time">Just now</div></div>`;
-  }
+  const socket = io(API_URL);
+
+socket.on("connect", () => {
+    console.log("Socket Connected");
+
+    socket.emit("join", currentUserId);
+});
+socket.on("receiveMessage", (message) => {
+
+    if (
+        message.sender === selectedUserId ||
+        message.receiver === selectedUserId
+    ) {
+
+        addMessage(message.text, "in");
+    }
+
+});
+function addMessage(text, type){
+
+    const area = document.getElementById("messagesArea");
+
+    const div = document.createElement("div");
+
+    div.className = type === "out"
+        ? "msg msg-out"
+        : "msg msg-in";
+
+    div.innerHTML = `
+        ${text}
+        <div class="msg-time">
+            ${new Date().toLocaleTimeString([],{
+                hour:"2-digit",
+                minute:"2-digit"
+            })}
+        </div>
+    `;
+
+    area.appendChild(div);
+
+    area.scrollTop = area.scrollHeight;
+}
+async function loadMessages(userId){
+
+    selectedUserId = userId;
+
+    const response = await fetch(
+        `${API_URL}/api/messages/${userId}`,
+        {
+            headers:{
+                Authorization:`Bearer ${token}`
+            }
+        }
+    );
+
+    const data = await response.json();
+
+    const area = document.getElementById("messagesArea");
+
+    area.innerHTML = "";
+
+    data.messages.forEach(msg=>{
+
+        if(msg.sender===currentUserId){
+
+            addMessage(msg.text,"out");
+
+        }else{
+
+            addMessage(msg.text,"in");
+
+        }
+
+    });
+
+}
+  function openChat(event, userId, name, avatar){
+
+    document.querySelectorAll(".conv-item")
+        .forEach(el=>el.classList.remove("active"));
+
+    event.currentTarget.classList.add("active");
+
+    document.getElementById("chatAvatar").textContent = avatar;
+
+    document.getElementById("chatName").textContent = name;
+
+    loadMessages(userId);
+
+}
   document.getElementById('sendBtn').addEventListener('click', sendMessage);
   document.getElementById('msgInput').addEventListener('keydown', e => { if (e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();} });
-  function sendMessage() {
-    const input = document.getElementById('msgInput');
-    const text = input.value.trim();
-    if (!text) return;
-    const area = document.getElementById('messagesArea');
-    const div = document.createElement('div');
-    div.className = 'msg msg-out';
-    div.innerHTML = `${text}<div class="msg-time">Just now</div>`;
-    area.appendChild(div);
-    input.value = '';
-    area.scrollTop = area.scrollHeight;
-    setTimeout(() => {
-      const reply = document.createElement('div');
-      reply.className = 'msg msg-in';
-      reply.innerHTML = `That sounds wonderful! Looking forward to it 🐾<div class="msg-time">Just now</div>`;
-      area.appendChild(reply);
-      area.scrollTop = area.scrollHeight;
-    }, 1500);
-  }
+ function sendMessage(){
+
+    const input=document.getElementById("msgInput");
+
+    const text=input.value.trim();
+
+    if(!text) return;
+
+    socket.emit("sendMessage",{
+
+        sender:currentUserId,
+
+        receiver:selectedUserId,
+
+        text:text
+
+    });
+
+    addMessage(text,"out");
+
+    input.value="";
+
+}
 </script>
 </body>
 </html>
